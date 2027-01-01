@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+<title>My Money</title>
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f3f1fa;
+    color:#25233b;
+    padding:20px;
+}
+
+.container{
+    max-width:850px;
+    margin:auto;
+}
+
+header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:20px;
+}
+
+header h1{
+    color:#6538c9;
+    font-size:28px;
+}
+
+.hero{
+    background:linear-gradient(135deg,#6538c9,#a05cf5);
+    color:white;
+    border-radius:24px;
+    padding:28px;
+    box-shadow:0 8px 25px #6538c933;
+}
+
+.hero h2{
+    font-size:38px;
+    margin:12px 0;
+    overflow-wrap:anywhere;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+    margin:18px 0;
+}
+
+.card{
+    background:white;
+    border-radius:18px;
+    padding:20px;
+    box-shadow:0 4px 15px #00000009;
+}
+
+.card h3{
+    margin-top:8px;
+    font-size:24px;
+}
+
+.green{color:#15965b;}
+.red{color:#e03d55;}
+
+.section{
+    background:white;
+    border-radius:20px;
+    padding:22px;
+    margin:18px 0;
+    box-shadow:0 4px 15px #00000009;
+}
+
+h2{
+    margin-bottom:15px;
+}
+
+label{
+    display:block;
+    margin:12px 0 5px;
+    font-weight:bold;
+}
+
+input,select,button{
+    width:100%;
+    padding:13px;
+    border-radius:10px;
+    font-size:16px;
+}
+
+input,select{
+    border:1px solid #d9d5e6;
+    background:#faf9ff;
+}
+
+button{
+    border:none;
+    cursor:pointer;
+    background:#7040d5;
+    color:white;
+    font-weight:bold;
+    margin-top:16px;
+}
+
+button:hover{
+    background:#5425b2;
+}
+
+.transaction{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:15px 0;
+    border-bottom:1px solid #eee;
+}
+
+.symbol{
+    background:#eee8ff;
+    border-radius:12px;
+    padding:12px;
+    font-size:22px;
+}
+
+.details{
+    flex:1;
+    min-width:0;
+    overflow-wrap:anywhere;
+}
+
+small{
+    color:#777;
+}
+
+.del{
+    width:auto;
+    padding:7px 10px;
+    margin:0;
+    background:#ffe4e8;
+    color:#c92d43;
+}
+
+.bar{
+    height:10px;
+    background:#ede9f6;
+    border-radius:10px;
+    overflow:hidden;
+    margin:6px 0 12px;
+}
+
+.fill{
+    height:100%;
+    background:linear-gradient(90deg,#7040d5,#b47bff);
+    border-radius:10px;
+}
+
+footer{
+    text-align:center;
+    color:#777;
+    padding:15px;
+}
+
+@media(max-width:500px){
+    body{padding:12px;}
+    header h1{font-size:24px;}
+    .hero{padding:22px;}
+    .hero h2{font-size:32px;}
+    .card{padding:14px;}
+    .card h3{font-size:20px;}
+    .section{padding:16px;}
+    .transaction{gap:7px;}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+    <h1>💰 My Money</h1>
+    <span>Expense Tracker</span>
+</header>
+
+<div class="hero">
+    <p>Available Balance</p>
+    <h2 id="balance">₹0</h2>
+    <p>My personal wallet</p>
+</div>
+
+<div class="cards">
+    <div class="card">
+        <p>📥 Total Income</p>
+        <h3 class="green" id="income">₹0</h3>
+    </div>
+
+    <div class="card">
+        <p>📤 Total Spent</p>
+        <h3 class="red" id="expense">₹0</h3>
+    </div>
+</div>
+
+<div class="section">
+<h2>➕ Add Transaction</h2>
+
+<form id="entryForm">
+
+<label>Transaction Type</label>
+<select id="type">
+    <option value="expense">Expense</option>
+    <option value="income">Income</option>
+</select>
+
+<label>Amount (₹)</label>
+<input type="number" id="amount"
+placeholder="Enter amount" min="0.01"
+step="0.01" required>
+
+<label>Category</label>
+<select id="category">
+    <option>Food</option>
+    <option>Travel</option>
+    <option>College</option>
+    <option>Shopping</option>
+    <option>Recharge</option>
+    <option>Pocket Money</option>
+    <option>Other</option>
+</select>
+
+<label>Note</label>
+<input type="text" id="note"
+placeholder="Example: Bus charges">
+
+<label>Date</label>
+<input type="date" id="date" required>
+
+<button type="submit">+ Save Transaction</button>
+
+</form>
+</div>
+
+<div class="section">
+<h2>📊 Spending Analysis</h2>
+
+<label>Select Month</label>
+<input type="month" id="month">
+
+<div id="analysis"></div>
+</div>
+
+<div class="section">
+<h2>🧾 Transaction History</h2>
+<div id="history"></div>
+</div>
+
+<footer>My Money • Personal Expense Tracker</footer>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let transactions = [];
+
+try{
+    transactions =
+    JSON.parse(localStorage.getItem("myMoneyData")) || [];
+}catch(e){
+    transactions = [];
+}
+
+function today(){
+    const d = new Date();
+    return d.getFullYear() + "-" +
+    String(d.getMonth()+1).padStart(2,"0") + "-" +
+    String(d.getDate()).padStart(2,"0");
+}
+
+$("date").value = today();
+$("month").value = today().slice(0,7);
+
+function money(n){
+    return "₹" + n.toLocaleString("en-IN",{
+        maximumFractionDigits:2
+    });
+}
+
+function save(){
+    localStorage.setItem(
+        "myMoneyData",
+        JSON.stringify(transactions)
+    );
+    display();
+}
+
+$("entryForm").addEventListener("submit",function(e){
+    e.preventDefault();
+
+    let amount = Number($("amount").value);
+
+    if(!Number.isFinite(amount) || amount <= 0)
+        return;
+
+    transactions.push({
+        type:$("type").value,
+        amount:amount,
+        category:$("category").value,
+        note:$("note").value.trim(),
+        date:$("date").value
+    });
+
+    save();
+
+    $("amount").value = "";
+    $("note").value = "";
+});
+
+function removeEntry(index){
+    if(confirm("Delete this transaction?")){
+        transactions.splice(index,1);
+        save();
+    }
+}
+
+const icons = {
+    Food:"🍔",
+    Travel:"🚌",
+    College:"🎓",
+    Shopping:"🛍️",
+    Recharge:"📱",
+    "Pocket Money":"💰",
+    Other:"📌"
+};
+
+function display(){
+
+    let income = 0;
+    let expense = 0;
+
+    $("history").replaceChildren();
+
+    transactions.forEach(t=>{
+        if(t.type==="income")
+            income += t.amount;
+        else
+            expense += t.amount;
+    });
+
+    $("income").textContent = money(income);
+    $("expense").textContent = money(expense);
+    $("balance").textContent = money(income-expense);
+
+    for(let i=transactions.length-1;i>=0;i--){
+
+        let t = transactions[i];
+
+        let row = document.createElement("div");
+        row.className = "transaction";
+
+        let icon = document.createElement("div");
+        icon.className = "symbol";
+        icon.textContent = icons[t.category] || "📌";
+
+        let details = document.createElement("div");
+        details.className = "details";
+
+        let name = document.createElement("strong");
+        name.textContent = t.note || t.category;
+
+        let date = document.createElement("small");
+        date.textContent = t.category + " • " + t.date;
+
+        details.append(name,document.createElement("br"),date);
+
+        let amount = document.createElement("strong");
+        amount.className =
+        t.type==="income" ? "green":"red";
+
+        amount.textContent =
+        (t.type==="income"?"+":"−") + money(t.amount);
+
+        let del = document.createElement("button");
+        del.className = "del";
+        del.textContent = "✕";
+        del.onclick = ()=>removeEntry(i);
+
+        row.append(icon,details,amount,del);
+        $("history").appendChild(row);
+    }
+
+    if(transactions.length===0){
+        $("history").textContent =
+        "No transactions yet.";
+    }
+
+    analysis();
+}
+
+function analysis(){
+
+    let month = $("month").value;
+    let totals = {};
+    let total = 0;
+
+    transactions.forEach(t=>{
+        if(t.type==="expense" &&
+           t.date.startsWith(month)){
+
+            totals[t.category] =
+            (totals[t.category] || 0) + t.amount;
+
+            total += t.amount;
+        }
+    });
+
+    $("analysis").replaceChildren();
+
+    let heading = document.createElement("h3");
+    heading.textContent = "Monthly spending: " + money(total);
+    heading.style.margin = "15px 0";
+    $("analysis").appendChild(heading);
+
+    for(let category in totals){
+
+        let percent = totals[category]/total*100;
+
+        let label = document.createElement("p");
+        label.textContent =
+        category + " — " + money(totals[category]) +
+        " (" + percent.toFixed(1) + "%)";
+
+        let bar = document.createElement("div");
+        bar.className = "bar";
+
+        let fill = document.createElement("div");
+        fill.className = "fill";
+        fill.style.width = percent + "%";
+
+        bar.appendChild(fill);
+        $("analysis").append(label,bar);
+    }
+}
+
+$("month").addEventListener("change",analysis);
+
+display();
+</script>
+</body>
+</html>
